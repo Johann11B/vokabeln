@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cicero-Vokabeltrainer</title>
+<style>
+:root{--bg:#faf8f4;--fg:#222;--mut:#777;--card:#fff;--bd:#ddd;--ac:#8a2a2a;--ok:#2e7d32;--no:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a19;--fg:#eee;--mut:#999;--card:#272524;--bd:#444;--ac:#e08a8a;--ok:#66bb6a;--no:#ef5350}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.4 Georgia,serif;padding:16px;max-width:560px;margin:auto}
+h1{font-size:22px;margin:8px 0 12px}.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:12px}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg)}
+.lat{font-size:28px;font-weight:bold;margin:6px 0 16px;word-break:break-word}.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row>*{flex:1}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.ok{color:var(--ok);font-weight:bold}.no{color:var(--no);font-weight:bold}.m{color:var(--mut);font-size:14px}
+label{display:block;padding:6px 0}table{width:100%;border-collapse:collapse}td{padding:5px 4px;border-bottom:1px solid var(--bd);vertical-align:top}
+.stack{margin:14px 0}.sw{background:var(--card);border:2px solid var(--bd);border-radius:18px;min-height:340px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;touch-action:none;user-select:none;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.sw.okbg{background:var(--lay),linear-gradient(rgba(46,125,50,.25),rgba(46,125,50,.25)),var(--card);border-color:var(--ok)}.sw.nobg{background:var(--lay),linear-gradient(rgba(198,40,40,.22),rgba(198,40,40,.22)),var(--card);border-color:var(--no)}.mean{font-size:20px;margin-top:8px}.stack{position:relative}.sw{position:relative;z-index:1;will-change:transform;-webkit-user-select:none;-webkit-touch-callout:none}.sw.bk{position:absolute;inset:0;z-index:0;transform:scale(.94) translateY(14px);opacity:.7;pointer-events:none;min-height:0}.sw.drag{cursor:grabbing}
+.mean,.mk{animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}.mk{font-size:34px;margin-top:6px}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}.sw.un{position:absolute;inset:0;z-index:0;transform:scale(.94) translateY(14px);opacity:.7;pointer-events:none}.sum .hd{font-size:24px;font-weight:bold;text-align:center}.ring{width:150px;height:150px;border-radius:50%;margin:16px auto 6px;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--bd) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.ring:before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--card)}.ring b,.ring span{position:relative}.ring b{font-size:34px}.ring span{font-size:12px;color:var(--mut);max-width:90px;text-align:center;line-height:1.2}
+.msg{text-align:center;color:var(--mut);margin-bottom:14px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}.tiles b{display:block;font-size:22px}.tiles span{font-size:13px;color:var(--mut)}
+.sum h3{font-size:15px;margin:20px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.lh{display:flex;justify-content:space-between;font-size:14px}.lr{margin-bottom:10px}
+.hw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}.hw b{display:block}.hw span{font-size:14px;color:var(--mut)}.hw i{font-style:normal;background:var(--no);color:#fff;border-radius:12px;padding:2px 10px;font-size:14px}.sw{--lay:linear-gradient(90deg,rgba(198,40,40,calc(var(--r,0)*.6)),rgba(198,40,40,0) 85%),linear-gradient(270deg,rgba(46,125,50,calc(var(--g,0)*.6)),rgba(46,125,50,0) 85%);background:var(--lay),var(--card)}
+.edge{position:fixed;top:0;bottom:0;left:0;width:45%;pointer-events:none;opacity:.25;z-index:5;transition:opacity .2s;background:linear-gradient(90deg,rgba(198,40,40,.5),rgba(198,40,40,0))}.edge.r{left:auto;right:0;background:linear-gradient(270deg,rgba(46,125,50,.5),rgba(46,125,50,0))}</style></head><body>
+<h1>Cicero-Vokabeltrainer</h1><div id="app"></div>
+<script>
+const RAW=`#Phil. 4 (S. 74)
+agere, ago, egi, actum|handeln;tun;treiben;verhandeln
+antea|vorher;früher
+belua, ae f|das wilde Tier;das Untier;das Ungeheuer
+caedes, is f|der Mord;das Blutbad
+certamen, inis n|der Wettkampf;der Streit;der Kampf
+concupiscere, concupisco|nach etw. verlangen;begehren;wünschen
+condicio, onis f|die Bedingung;die Lage;die Umstände
+consensus, us m|die Einigkeit;die Einstimmigkeit;die Übereinstimmung
+consociatus, a, um|eng verbunden;in vollkommener Übereinstimmung
+consul, consulis m|der Konsul
+copiae, arum f Pl.|die Truppen;die Streitkräfte
+crudelitas, atis f|die Grausamkeit;die schonungslose Härte;die Unbarmherzigkeit
+cruor, oris m|das Blut;der Mord;das Blutvergießen
+emergere, emergo, emersi|auftauchen;zum Vorschein kommen;befreit werden
+fovea, ae f|die Grube
+hostis, is m|der Feind
+iam|schon;nun
+ignominia, ae f|die Schande
+illinc|von dort
+immanis, is, e|schrecklich;furchtbar;ungeheuer
+incidere, incido, incidi|hineinfallen
+incumbere in m. Akk.|sich auf etw. stürzen;sich (mit voller Kraft) einer Sache widmen
+iratus, a, um|zornig;wütend
+ludus, i m|das Spiel;der Zeitvertreib;der Spaß
+maior, maior, maius|größer
+mirus, a, um|wunderbar;seltsam;verwunderlich
+mox|bald
+-ne ... an|ob ... oder
+neque enim|denn nicht
+non agitur|es geht nicht darum
+novus, a, um|neu;ungewöhnlich
+numquam|nie;niemals
+obruere, obruo, obrui|verscharren;vergraben;begraben
+pauci, ae, a Pl.|wenige
+premere, premo, pressi|drücken;unterdrücken;bedrängen
+Quirites m Pl.|die Quiriten;die freien Bürger Roms
+quoniam|weil ja
+recusare|zurückweisen;ablehnen;sich sträuben;Einspruch erheben
+sanguis, sanguinis m|das Blut
+sceleratus, a, um|verbrecherisch;schrecklich
+supplicium, i n|das Bitten;das Gebet;die Hinrichtung;die Strafe
+taeter, taetra, taetrum|abscheulich;ekelhaft;hässlich
+tenere, teneo, tenui|halten;festhalten;besitzen
+trucidatio, onis f|das Abschlachten;das Niedermetzeln;das Totschlagen
+ullus, a, um|irgendein;irgendeine
+urguere, urgueo|drängen;bedrängen;treiben;stoßen;hart zusetzen
+vehemens|energisch;heftig
+vester, vestra, vestrum|euer
+vobis Dat.|euch;für euch
+#Phil. 3 (S. 70)
+a Präp. m. Abl.|von;von ... her
+ac|und;und auch
+accedere, accedo (ad m. Akk.)|hinkommen;dazukommen;kommen (zu/nach)
+aliter|anders;sonst
+ardere, ardeo|brennen
+auctoritas, atis f|das Ansehen;der Einfluss;die Macht;der Beschluss;das Mandat;der Auftrag;die Vollmacht
+beneficium, i n|die Wohltat;die Gefälligkeit
+Brundisium, i n|Hafenstadt in Süditalien, heute Brindisi
+Caesar, aris m (Phil. 3)|Octavianus, der Großneffe Julius Caesars und spätere Kaiser Augustus
+cogitare|denken;nachdenken;beabsichtigen
+cohibere, cohibeo, cohibui|zurückhalten;aufhalten;abhalten;hemmen;abwehren
+collocare in m. Abl.|(Geld) investieren;anlegen in etw.
+comparare|vergleichen;vorbereiten;ausrüsten;aufbieten;beschaffen;bereiten
+conatus, us m|der Versuch;die Absicht;die Unternehmung
+consilium, i n|der Plan;der Rat;die Beratung;der Beschluss;die Initiative
+convenire, convenio, conveni|treffen;zusammenkommen;zusammenpassen
+crudelis, is, e|grausam
+debere, debeo, debui|müssen;sollen;schulden
+divinus, a, um|göttlich;gottähnlich;außerordentlich;vortrefflich;herrlich
+effundere, effundo, effudi|vergeuden;verschwenden
+exercitus, us m|das Heer
+fieri, fio, factus sum|gemacht werden;geschehen;werden
+firmus, a, um|fest;stark
+funditus|völlig;komplett;von Grund auf
+furens, ntis m|der Wahnsinnige
+furere, furo|rasen;wüten;toben
+furor, oris m|der Wahnsinn;die Wut
+genus, generis n|das Geschlecht;die Art;die Abstammung
+incredibilis, is, e|unglaublich
+interire, intereo, interii|untergehen;zugrunde gehen
+invictus, a, um|unbesiegt;unbesiegbar
+iudicare|urteilen;beurteilen;meinen
+liber, libera, liberum|frei
+liberare|befreien;freilassen
+mens, mentis f|der Geist;der Verstand;die Meinung
+miles, militis m|der Soldat
+ne ... quidem|nicht einmal
+nefarius, a, um|gottlos;verbrecherisch
+neque|und nicht;auch nicht;nicht einmal
+nisi|wenn nicht
+nunc|jetzt;nun
+optare|wünschen
+paene|fast;beinahe
+patres (conscripti)|die Senatoren
+patrimonium, i n|das (väterliche) Erbe;das Erbteil;das Vermögen
+perspicere, perspicio, perspexi|erkennen;genau betrachten;sehen
+pestifer, a, um|unheilvoll;schädlich;verderblich
+pestis, is|die Seuche;die Pest;das Verderben;der Untergang
+postulare|fordern;verlangen
+privatus, a, um|persönlich;privat
+propulsare|zurückschlagen;abwehren
+publicus, a, um|öffentlich;staatlich
+puer, pueri m|der Junge;der Bub
+quam primum|so bald wie möglich
+quamquam|obwohl
+quia|weil
+quo usque?|wie lange
+reditus, us m|die Rückkehr
+salus, utis f|die Gesundheit;die Rettung;das Glück;der Gruß
+scelus, sceleris n|das Verbrechen
+sic|so
+tam|so
+tantus, a, um|so groß;so viel
+timere, timeo, timui|Angst haben;fürchten
+tribuere, tribuo, tribui|zuteilen;gewähren;verleihen;übertragen
+uti, utor, usus sum|benutzen;verwenden
+verbum, i n|das Wort;die Äußerung
+veteranus (miles) m|der altgediente, erfahrene Soldat
+virtus, virtutis f|die Tapferkeit;die Tüchtigkeit;die gute Eigenschaft;das vorbildliche Verhalten;die Leistung
+#Phil. 14 (S. 62)
+aliqui|ein;irgendein
+ante|vor
+appetere, appeto|anstreben;gieren nach
+arbitrari, arbitror|glauben;meinen;halten für
+at|aber;dagegen;jedoch
+auferre, aufero, abstuli|rauben;wegbringen;wegtragen;entfernen
+avarus, a, um|gierig;habgierig;geldgierig;geizig;der Geizhals
+caelum, i n|der Himmel
+capere, capio|nehmen;fassen;ergreifen;einnehmen;erobern;erreichen;gewinnen
+cibus, i m|die Nahrung;die Speise;das Essen
+conferre, confero|vergleichen
+conscientia, ae f|das Bewusstsein;die volle Kenntnis;die Überzeugung;das Gefühl
+consequi, consequor, consecutus sum|verfolgen;erreichen;gewinnen
+conspectus, us m|der Blick;der Anblick;die Blicke;der Gesichtskreis
+contemnere, contemno|verachten;gering schätzen;mit Gleichgültigkeit behandeln
+cum ... tum|sowohl ... als auch besonders
+dictatura, ae f|die Diktatur
+e Präp. m. Abl.|aus;von ... her
+etsi|auch wenn;obwohl
+exemplum, i n|das Beispiel;das Vorbild
+exponere, expono, exposui|darstellen;beschreiben;vor Augen stellen
+facinerosus, a, um|verbrecherisch;lasterhaft;ruchlos;der Verbrecher;der Übeltäter
+factum, i n|die Handlung;die Tat
+fructus, us m|die Frucht;der Genuss;der Gewinn;der Lohn;der Erfolg
+gladius, i m|das Schwert
+gustatus, us m|der Geschmack(ssinn)
+hic, haec, hoc|dieser;diese;dieses;hier
+ille, illa, illud|jener;jene;jenes
+imitari|nachahmen
+immortalitas, atis f|die Unsterblichkeit;die Ewigkeit
+impetus, us m|der Angriff;die Attacke;der Überfall;der Schwung
+intellegere, intellego|verstehen;begreifen
+laetitia, ae f|die Freude
+laus, laudis f|das Lob;der Ruhm
+liberator, oris m|der Befreier
+libidinosus, a, um|genusssüchtig;lüstern;gierig;der Lüstling;der Wüstling
+licet|es ist erlaubt;es ist möglich
+lucrum, i n|der Profit;der Gewinn;der Vorteil
+morbus, i m|die Krankheit
+mortalis, is, e|sterblich;der Sterbliche
+necare|töten;umbringen
+nimirum|selbstverständlich;natürlich
+noster, nostra, nostrum|unser
+nundinatio, onis f|die Vetternwirtschaft;das Feilschen;die Schacherei
+oculus, i m|das Auge
+per se|an sich;für sich (allein)
+persequi, persequor, persecutus sum|verfolgen
+ponere, pono|stellen;setzen;legen
+praeclarus, a, um|großartig;herrlich
+praesertim cum|besonders weil;zumal
+primum|zuerst;zum ersten Mal
+propter|wegen
+pulcher, pulchra, pulchrum|schön;herrlich
+quantum|wie viel;wie sehr;wie heftig
+quantus, a, um|wie groß;wie viel;wie bedeutend;wie stark
+quidam, quaedam, quiddam|jemand;irgendeiner;einige;manche
+quodsi|wenn also
+recordari, recordor|sich erinnern an;zurückdenken an
+regnare|herrschen;regieren;König sein;als König herrschen
+regnum, i n|die Herrschaft;die Königsherrschaft;das Königtum
+relinquere, relinquo, reliqui|zurücklassen;verlassen;hinterlassen;übriglassen
+rex, regis m|der König
+Romae|in Rom
+satis|genug;ausreichend
+se auferre|sich entfernen;entschwinden
+sensus, us m|das Gefühl;der Sinn;die Empfindung
+sentire, sentio|fühlen;wahrnehmen
+stupor sensus m|die Gefühllosigkeit;die Empfindungslosigkeit;die Abstumpfung
+stupor, oris m|die Erstarrung;die Starrheit;die Gefühllosigkeit;die Schwerfälligkeit
+suavitas, atis f|die Annehmlichkeit;die Lieblichkeit;die Süße;die Süßigkeit
+suspicio, onis f|der Verdacht;die Vermutung
+tamen|dennoch;trotzdem;jedoch
+tollere, tollo, sustuli|beseitigen;entfernen
+tui, tuorum m Pl.|die Deinen;deine Leute
+tum|dann;damals;da
+ut ... sic|wie ... so
+verus, a, um|echt;richtig;wahr
+videri, videor|scheinen;erscheinen;gelten (als)
+vix|kaum;nur mit Mühe
+Brutus, i m|Lucius Iunius Brutus, 510 v. Chr. Befreier Roms von der Königsherrschaft
+Cassius, Maelius, Manlius|röm. Politiker des 5./4. Jh.s v. Chr.; alle drei wurden Opfer politischer Attentate, da man ihnen nachsagte, nach der Königsherrschaft zu streben
+Tarquinius, i m|Tarquinius Superbus, der letzte der sieben Könige Roms, von L. Iunius Brutus vertrieben
+#Phil. 2 (S. 60)
+ad Präp. m. Akk.|zu;bei;nach
+adhuc|bis jetzt;noch
+adulescens, adulescentis|jung;der junge Mann
+arma, orum n Pl.|die Waffen;das Gerät
+armatus, a, um|bewaffnet
+audire, audio, audivi|hören
+barbarus, a, um|ausländisch;unzivilisiert;der Barbar
+bellum, i n|der Krieg
+benevolentia, ae f|das Wohlwollen
+caritas, atis f|die Wertschätzung;die Hochachtung
+causā|wegen
+certe|gewiss;sicher
+civitas, atis f|die Gemeinde;der Staat;die Bürgerschaft;das Bürgerrecht
+Concordia, ae f|die Göttin der Eintracht; in ihrem Tempel am Fuß des Kapitols fanden häufig Senatssitzungen statt
+corona, ae f|die Schar;die Truppe;die Menge
+credere, credo, credidi|glauben;vertrauen;anvertrauen
+cur?|warum
+deducere, deduco|wegführen;hinführen
+defendere, defendo, defendi|verteidigen;abwehren
+defensor, oris m|der Verteidiger
+deferre, defero, detuli|hinbringen;übergeben;verleihen;melden
+dicere, dico, dixi|sagen;sprechen
+dies, diei m|der Tag
+dulcis, is, e|süß;angenehm
+esse, sum, fui|sein;sich befinden
+etiam|auch;sogar
+facere, facio, feci|machen;tun;handeln
+forum, i n|das Forum;der Marktplatz;die Öffentlichkeit
+gens, gentis f|das Volk;der Familienverband
+gubernaculum, i n|die Leitung;das Steuerruder
+habere, habeo, habui|haben;halten
+hodiernus, a, um|heutig
+homo, hominis m|der Mensch
+ibi|dort
+igitur|also;folglich
+in Präp. m. Abl.|in;auf;bei
+in Präp. m. Akk.|in (… hinein);nach;gegen
+inquam|sage ich;sagte ich
+inter Präp. m. Akk.|zwischen;unter;während
+interest|es besteht ein Unterschied
+istic, istaec, istuc|dieser;diese;dieses (da)
+Ituraei, orum m Pl.|die Ituräer, ein arabisches Nomadenvolk, das für seine Bogenschützen bekannt war
+libertas, atis f|die Freiheit
+loqui, loquor, locutus sum|reden;sprechen
+malum, i n|das Leid;das Übel;das Unglück
+maxime|am meisten;besonders
+melior, melior, melius|besser
+mihi|mir;für mich
+miliens|tausendmal
+mors, mortis f|der Tod
+nobilis, nobilis, nobile|adelig;vornehm;berühmt
+nomen, nominis n|der Name
+non|nicht
+nondum|noch nicht
+nullus, a, um|kein;keine
+omittere, omitto, omisi|aufgeben;übergehen
+omnis, is, e|ganz;jeder;alle
+oportet|es ist nötig;es gehört sich
+paratus, a, um|bereit;entschlossen
+patere, pateo, patui|offenstehen;sich erstrecken
+pax, pacis f|der Friede
+perire, pereo, perii|umkommen;sterben
+plurimum|am meisten;sehr viel
+populus, i m|das Volk
+postremus, a, um|der letzte
+potius|eher;lieber;vielmehr
+praesidium, i n|der Schutz;der Wachposten
+praeterita, orum n Pl.|das Vergangene
+punctum, i n|der Augenblick
+quidem|gewiss;freilich;zwar
+recuperare|sich erholen
+repellere, repello, reppuli|zurückstoßen;vertreiben
+res, rei f|die Sache;das Ding;die Angelegenheit
+Romanus, a, um|römisch
+saepire, saepio, saepsi|umgeben;einschließen;schützen
+sagitta, ae f|der Pfeil
+salutaris, is, e|heilsam;unverletzt
+satelles, itis m|der Leibwächter;der Begleiter
+senatus, us m|der Senat;die Senatsversammlung
+servitus, utis f|die Sklaverei
+suus, a, um|sein;ihr
+tantum modo|nur
+tempus, temporis n|die Zeit;die Umstände
+terra, ae f|die Erde;das Land
+tranquillus, a, um|ruhig;ungestört
+ubicumque|wo auch immer
+ulcisci, ulciscor, ultus sum|rächen;sich rächen für
+unus, a, um|ein;einer;ein einziger
+valvae, arum f Pl.|die Türflügel
+vel|oder;sogar
+#Phil. 1 (S. 54)
+atque|und;und auch
+beatus, a, um|glücklich;reich
+Caesar, aris m (Phil. 1)|Gaius Iulius Caesar, röm. Politiker, Feldherr und Schriftsteller, Eroberer Galliens (100–44 v. Chr.); strebte die Alleinherrschaft an und wurde von republikanisch gesinnten Senatoren ermordet
+carus, a, um|lieb;teuer;wertvoll;geschätzt
+civis, is m|der Bürger
+cum Präp. m. Abl.|mit;zusammen mit
+efficere|bewirken;verursachen;herstellen
+enim|denn;nämlich;in der Tat
+exitus, us m|das Lebensende;der Tod
+flectere, flecto|biegen;lenken;hinlenken;umstimmen
+gaudere, gaudeo|sich freuen
+gloria, ae f|der Ruhm;die Ehre
+gubernare|lenken;steuern;das Steuerruder führen;leiten;regieren
+impune|ungestraft;ohne Strafe;ohne Schaden
+interfector, oris m|der Mörder
+interficere, interficio, interfeci|töten;umbringen;vernichten
+ipse, ipsa, ipsum|selbst
+is, ea, id|dieser;diese;dieses;er;sie;es
+ita|so
+iucundus, a, um|angenehm;erfreulich;beliebt;sicher
+lex, legis f|das Gesetz;die Bedingung
+maiores, maiorum m Pl.|die Vorfahren
+malle, malo|lieber wollen;vorziehen
+metuere, metuo, metui|fürchten
+miser, misera, miserum|arm;unglücklich
+nasci, nascor, natus sum|entstehen;geboren werden
+nec|und nicht;auch nicht;nicht einmal
+nec ... nec|weder ... noch
+nemo|niemand
+nihil|nichts
+non modo ... sed etiam|nicht nur ... sondern auch
+omnino|insgesamt;überhaupt;völlig
+oratio, onis f|die Rede
+posse, possum, potui|können
+proficere, proficio, profeci|etw. ausrichten;bewirken
+putare|glauben;meinen;halten für
+quaesere, quaeso|bitten
+quam|als;wie
+quare|weshalb;wodurch;deshalb
+qui, quae, quod|welcher;welche;welches;der;die;das
+quid?|was
+quisquam|irgendjemand
+res publica, rei publicae f|der Staat
+respicere, respicio, respexi|zurückblicken;berücksichtigen;zurückdenken an
+sed|aber;sondern
+si|wenn;falls
+sine Präp. m. Abl.|ohne
+summus, a, um|der höchste
+tuus, a, um|dein
+ut Subj. m. Konj.|dass;sodass;damit;wenn auch
+valere, valeo, valui|stark sein;gesund sein;Einfluss haben
+vivere, vivo, vixi|leben`;
+const LISTS=[],ALL=[];let cur=null;
+RAW.split("\n").forEach(r=>{if(r[0]=="#"){cur=r.slice(1);LISTS.push(cur)}else{const[l,d]=r.split("|");ALL.push({l,m:d.split(";"),d:d.split(";").join("; "),list:cur})}});
+const $=document.getElementById("app");
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S,sel=new Set(LISTS),inQuiz=false;
+function setup(){inQuiz=false;
+ $.innerHTML=`<div class="card"><p>Latein → Deutsch zum Selbstkontrollieren. Tippe auf die Karte, um sie umzudrehen. Wische sie dann nach <b>rechts</b>, wenn du die Vokabel gewusst hast, nach <b>links</b>, wenn nicht. Gewusste Karten verschwinden, nicht gewusste kommen später wieder.</p>`+LISTS.map((n,i)=>`<label><input type="checkbox" data-i="${i}" ${sel.has(n)?"checked":""}> ${n} <span class="m">(${ALL.filter(c=>c.list==n).length})</span></label>`).join("")+`<div class="row"><button class="p" id="go">Start</button></div></div>`;
+ $.querySelectorAll("input").forEach(e=>e.onchange=()=>{const n=LISTS[e.dataset.i];e.checked?sel.add(n):sel.delete(n)});
+ document.getElementById("go").onclick=()=>{if(sel.size)start()}}
+function start(){const cards=ALL.filter(c=>sel.has(c.list)).map(c=>({...c,tries:0,wrong:0,first:null}));S={cards,q:shuf(cards.slice()),total:cards.length,done:0,t0:Date.now(),stage:0,know:false,cur:null};ask()}
+function ask(){if(!S.q.length)return summary();inQuiz=true;S.cur=S.q[0];S.stage=0;S.leaving=0;render()}
+function content(st){const c=S.cur;return `<div class="lat">${c.l}</div>`+(st?`<div class="mean">${c.d}</div>`:"")}
+function edge(l,r){const a=document.getElementById("eL"),b=document.getElementById("eR");if(a)a.style.opacity=.25+.75*l;if(b)b.style.opacity=.25+.75*r}
+function under(){const st=document.querySelector(".stack"),o=st.querySelector(".un");if(o)o.remove();
+ if(S.stage==1&&S.q.length>1){const n=document.createElement("div");n.className="sw un";st.insertBefore(n,st.firstChild)}}
+function render(){
+ $.innerHTML=`<div class="m">${S.done} / ${S.total} gelernt</div><div class="bar"><i style="width:${S.done/S.total*100}%"></i></div>
+ <div class="edge" id="eL"></div><div class="edge r" id="eR"></div><div class="stack"><div id="cd" class="sw"></div></div><div class="row"><button id="end">Beenden &amp; Analyse</button><button id="snd" style="flex:0 0 auto">${SND?"🔊":"🔇"}</button></div>`;
+ document.getElementById("end").onclick=summary;document.getElementById("snd").onclick=e=>{SND=!SND;e.target.textContent=SND?"🔊":"🔇";if(SND)ac()};
+ const cd=document.getElementById("cd");cd.innerHTML=content(0);
+ cd.style.transform="translate3d(0,10px,0) scale(.97)";cd.style.opacity=".5";
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{cd.style.transition="transform .3s cubic-bezier(.22,1,.36,1),opacity .25s";cd.style.transform="";cd.style.opacity=""}));
+ drag(cd)}
+let AC=null,SND=true;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()}catch(e){}return AC}
+function tone(f1,f2,dur,type,vol,delay){const a=ac();if(!a||!SND)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+function whoosh(){const a=ac();if(!a||!SND)return;const len=Math.floor(a.sampleRate*.8),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.Q.value=1.5;const g=a.createGain(),t=a.currentTime;
+ f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2200,t+.3);f.frequency.exponentialRampToValueAtTime(800,t+.72);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.28);g.gain.exponentialRampToValueAtTime(.0001,t+.74);
+ s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);s.stop(t+.8);tone(1300,1100,.06,"sine",.08,.72)}
+function snd(k){if(k=="flip")whoosh();else if(k=="yes"){tone(520,520,.12,"sine",.15);tone(780,780,.2,"sine",.15,.09)}else tone(300,150,.22,"sine",.2)}
+const SPR="transform .38s cubic-bezier(.22,1,.36,1)";
+function glide(cd,dir){cd.style.transition="transform .38s cubic-bezier(.22,.8,.3,1),opacity .38s ease-in";cd.style.transform=`translate3d(${dir*window.innerWidth}px,-40px,0) rotate(${dir*14}deg)`;cd.style.opacity="0"}
+function flip(){if(S.stage||S.leaving)return;S.leaving=1;snd("flip");const cd=document.getElementById("cd");
+ cd.style.transition="transform .3s ease-in";cd.style.transform="perspective(900px) rotateY(90deg)";
+ setTimeout(()=>{S.stage=1;cd.innerHTML=content(1);cd.style.transition="none";cd.style.transform="perspective(900px) rotateY(-90deg)";void cd.offsetWidth;
+  cd.style.transition="transform .42s cubic-bezier(.2,.9,.3,1)";cd.style.transform="perspective(900px) rotateY(0deg)";
+  setTimeout(()=>{S.leaving=0;cd.style.transition="";cd.style.transform="";under()},440)},300)}
+function commit(know){const c=S.cur;c.tries++;S.q.shift();
+ if(know){if(c.first===null)c.first=true;S.done++}
+ else{if(c.first===null)c.first=false;c.wrong++;S.q.splice(Math.min(S.q.length,15+Math.floor(Math.random()*11)),0,c)}}
+function fly(dir){S.leaving=1;snd(dir>0?"yes":"no");const cd=document.getElementById("cd"),n=document.querySelector(".un");glide(cd,dir);
+ if(n){n.style.transition="transform .3s";n.style.transform="scale(1)";n.style.opacity="1"}
+ edge(0,0);setTimeout(ask,350)}
+function step(dir){if(S.leaving||!S.stage)return;commit(dir>0);fly(dir)}
+function drag(cd){let x0=null,y0=0,dx=0,dy=0,mv=0,raf=0;
+ const paint=()=>{raf=0;cd.style.transform=`translate3d(${dx}px,${dy}px,0) rotate(${dx/20}deg)`;const p=Math.min(Math.abs(dx)/140,1),n=document.querySelector(".un"),q=Math.min(Math.abs(dx)/110,1),lq=dx<0?q:0,rq=dx>0?q:0;
+  cd.style.setProperty("--r",lq);cd.style.setProperty("--g",rq);edge(lq,rq);
+  if(n){n.style.transform=`scale(${.94+.06*p}) translateY(${14-14*p}px)`;n.style.opacity=.7+.3*p}};
+ cd.addEventListener("pointerdown",e=>{ac();if(S.leaving)return;x0=e.clientX;y0=e.clientY;dx=dy=mv=0;if(S.stage){cd.style.transition="none";const n=document.querySelector(".un");if(n)n.style.transition="none";cd.classList.add("drag")}try{cd.setPointerCapture(e.pointerId)}catch(_){}});
+ cd.addEventListener("pointermove",e=>{if(x0===null)return;mv=Math.max(mv,Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0));if(!S.stage||S.leaving)return;dx=e.clientX-x0;dy=(e.clientY-y0)*.3;if(!raf)raf=requestAnimationFrame(paint)});
+ const end=()=>{if(x0===null)return;x0=null;cd.classList.remove("drag");
+  if(!S.stage){if(mv<12)flip();return}
+  if(raf){cancelAnimationFrame(raf);raf=0;paint()}
+  if(Math.abs(dx)>12){step(dx>0?1:-1)}
+  else{cd.style.transition=SPR;cd.style.transform="";cd.style.setProperty("--r",0);cd.style.setProperty("--g",0);edge(0,0);const n=document.querySelector(".un");if(n){n.style.transition="transform .3s";n.style.transform="";n.style.opacity=""}}};
+ cd.addEventListener("pointerup",end);cd.addEventListener("pointercancel",end);cd.addEventListener("lostpointercapture",end)}
+document.addEventListener("keydown",e=>{if(!inQuiz||!S||S.leaving)return;
+ if(e.key=="ArrowRight"||e.key=="ArrowLeft")step(e.key=="ArrowRight"?1:-1);
+ else if((e.key=="Enter"||e.key==" ")&&!S.stage){e.preventDefault();flip()}});
+function summary(){inQuiz=false;
+ const att=S.cards.filter(c=>c.tries),first=att.filter(c=>c.first).length,wr=att.reduce((a,c)=>a+c.wrong,0),tot=att.reduce((a,c)=>a+c.tries,0);
+ const pct=att.length?Math.round(first/att.length*100):0,mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));
+ const msg=!att.length?"":pct>=90?"Stark!":pct>=70?"Gut gemacht!":pct>=50?"Solide Basis – bleib dran.":"Übung macht den Meister.";
+ const per=[...sel].map(n=>{const x=att.filter(c=>c.list==n);if(!x.length)return"";const f=x.filter(c=>c.first).length,q=Math.round(f/x.length*100);return `<div class="lr"><div class="lh"><span>${n}</span><span>${f}/${x.length} · ${q}%</span></div><div class="bar"><i style="width:${q}%"></i></div></div>`}).join("");
+ const hard=att.filter(c=>c.wrong).sort((a,b)=>b.wrong-a.wrong).slice(0,10);
+ $.innerHTML=`<div class="card sum"><div class="hd">${S.done==S.total?"Geschafft! 🎉":"Zwischenstand"}</div>
+ <div class="ring" style="--p:${pct}"><b>${pct}%</b><span>beim 1. Mal gewusst</span></div><div class="msg">${msg}</div>
+ <div class="tiles"><div><b>${S.done}/${S.total}</b><span>gelernt</span></div><div><b>${tot}</b><span>Karten gesehen</span></div><div><b>${wr}</b><span>nicht gewusst</span></div><div><b>${mins}</b><span>Minuten</span></div></div>
+ ${per?`<h3>Nach Lektion</h3>${per}`:""}
+ ${hard.length?`<h3>Problemvokabeln</h3>${hard.map(c=>`<div class="hw"><div><b>${c.l}</b><span>${c.d}</span></div><i>${c.wrong}×</i></div>`).join("")}`:""}
+ <div class="row" style="margin-top:18px">${S.q.length?'<button class="p" id="rs">Weiterüben</button>':""}<button id="nw">Neu starten</button></div></div>`;
+ if(S.q.length)document.getElementById("rs").onclick=ask;
+ document.getElementById("nw").onclick=setup}
+setup();
+</script></body></html>
